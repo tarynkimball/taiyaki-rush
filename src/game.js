@@ -15,6 +15,7 @@ function screen(mode, html = '') {
   menu.hidden = live;
   $('pause').hidden = $('hud').hidden = !live;
   menu.innerHTML = live ? '' : '<div class="panel">' + html + '</div>';
+  online?.screen(mode);
   (menu.querySelector('.primary') || main).focus({ preventScroll: true });
 }
 function home() {

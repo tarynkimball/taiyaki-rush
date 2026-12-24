@@ -1,0 +1,6 @@
+// BEGIN Taiyaki Rush
+import { handleRush } from 'backend/taiyakiRush';
+export function get_taiyakiRush(request) { return handleRush(request, 'GET'); }
+export function options_taiyakiRush(request) { return handleRush(request, 'OPTIONS'); }
+export function post_taiyakiRush(request) { return handleRush(request, 'POST'); }
+// END Taiyaki Rush

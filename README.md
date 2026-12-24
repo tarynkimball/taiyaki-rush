@@ -1,6 +1,6 @@
 # Taiyaki Rush
 
-A two-minute Local Konbini festival game. This release runs offline and keeps a local Top 10.
+A two-minute Local Konbini festival game. The standalone release runs offline and keeps a local Top 10.
 
 ## Play
 

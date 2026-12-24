@@ -9,12 +9,13 @@ for (const f of readdirSync('assets/audio'))
 if (readdirSync('assets/audio').includes('music.mp3'))
   assets.music = data('audio/music.mp3', 'audio/mpeg');
 const css = file('src/style.css').replace('Fredoka.ttf', data('Fredoka.ttf', 'font/ttf'));
-const js = ['engine', 'storage', 'audio', 'renderer', 'scores', 'arcade', 'game']
+const wix = process.argv.includes('--wix');
+const js = ['engine', 'storage', 'audio', 'renderer', 'scores', wix ? 'wix-scores' : 'local-scores', 'arcade', 'game']
   .map((n) => file('src/' + n + '.js'))
   .join('\n');
 mkdirSync('dist', { recursive: true });
 write(
-  'dist/taiyaki-rush.html',
+  wix ? 'dist/taiyaki-rush-wix.html' : 'dist/taiyaki-rush.html',
   file('index.html')
     .replace('/*styles*/', () => css)
     .replace(
@@ -25,4 +26,4 @@ write(
     file('assets/OFL.txt') +
     '-->',
 );
-write('dist/demo.html', file('demo.html'));
+if (!wix) write('dist/demo.html', file('demo.html'));
