@@ -24,4 +24,4 @@ Run `node build.mjs --wix` separately to bundle wix-scores.js in place of local-
 
 ## GitHub Pages demo
 
-The [demo](https://tarynkimball.github.io/taiyaki-rush/) serves the root of the separate gh-pages branch. It is a snapshot. After changing the game, update index.html on that branch with an exact copy of the built dist/taiyaki-rush.html from main. Preserve .nojekyll. Keep the Wix build and source files off that branch.
+The [demo](https://tarynkimball.github.io/taiyaki-rush/) updates when a push to main changes dist/taiyaki-rush.html or the demo workflow. Run `node build.mjs` and commit the generated offline HTML with gameplay changes. GitHub Actions publishes only that file as index.html. To retry, open Actions → Deploy offline demo → Run workflow on main.
