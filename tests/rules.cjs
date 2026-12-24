@@ -119,14 +119,14 @@ test('koi score, stack, spill and boost', () => {
   const r = new Round();
   r.catch(3);
   assert.equal(r.score, 30);
-  assert.equal(r.layers[0], 3);
+  assert.equal(r.stack, 1);
   r.catch(1);
   r.catch(3);
   assert.equal(r.score, 90);
   for (let i = 0; i < 7; i++) r.catch(0);
   r.catch(3);
   assert.equal(r.stack, 7);
-  assert.equal(r.layers[6], 3);
+  assert.equal(r.caught, 10);
   assert.equal(r.score, 290);
   r.catch(2);
   assert.equal(r.score, 261);

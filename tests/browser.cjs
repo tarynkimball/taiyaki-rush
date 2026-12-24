@@ -182,6 +182,26 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
         );
       }),
     );
+    const artwork = await desktop.evaluate(() => {
+      cancelAnimationFrame(raf);
+      round.drops = [];
+      round.stack = 0;
+      fx.length = 0;
+      round.catch(3);
+      const original = ctx.drawImage;
+      const sprites = [];
+      ctx.drawImage = function (img, ...args) {
+        if (img === images.item0) sprites.push('regular');
+        if (img === images.item3) sprites.push('koi');
+        original.call(this, img, ...args);
+      };
+      draw();
+      round.catch(2);
+      draw();
+      ctx.drawImage = original;
+      return sprites;
+    });
+    assert.deepEqual(artwork, ['regular', 'regular']);
     await desktop.close();
     assert.deepEqual(errors, []);
     console.log(

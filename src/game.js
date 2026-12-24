@@ -1,43 +1,26 @@
-const $ = (id) => document.getElementById(id),
-  main = document.querySelector('main'),
-  menu = $('menu');
-let raf,
-  initialized = false;
-let cat = read('cat', 0) === 1 ? 1 : 0,
-  muted = !!read('mute', false),
-  round = new Round(),
-  state = 'home',
-  last,
-  elapsed = 0;
+const $ = id => document.getElementById(id);
+const main = document.querySelector('main'), menu = $('menu');
+const meter = $('boost').querySelector('meter');
+let cat = read('cat', 0) === 1 ? 1 : 0, muted = !!read('mute', false);
+let round, raf, last, elapsed, touch, state = 'home';
 const clock = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 function screen(mode, html = '') {
   $('fallback').hidden = true;
-  state = mode;
-  main.dataset.screen = mode;
+  state = main.dataset.screen = mode;
   menu.onkeydown = null;
   menu.scrollTop = 0;
   touch = null;
   syncMusic();
-  const live = mode === 'play';
-  main.classList.toggle('live', live);
+  const live = main.classList.toggle('live', mode === 'play');
   menu.hidden = live;
-  $('pause').hidden = !live;
-  $('hud').hidden = !live;
+  $('pause').hidden = $('hud').hidden = !live;
   menu.innerHTML = live ? '' : '<div class="panel">' + html + '</div>';
   (menu.querySelector('.primary') || main).focus({ preventScroll: true });
 }
 function home() {
   round = new Round();
-  state = 'home';
-  fx = [];
-  bounce = 0;
-  const cats = [
-    ['Tuxedo', media.tux],
-    ['Orange Tabby', media.tabby],
-  ];
-  screen(
-    'home',
-    `
+  const cats = [['Tuxedo', media.tux], ['Orange Tabby', media.tabby]];
+  screen('home', `
     <h1>Taiyaki <i>Rush</i></h1>
     <div>Choose your cat</div>
     <div class="cats">
@@ -48,8 +31,7 @@ function home() {
     <div id="catName" aria-live="polite"></div>
     <p class="hint">Fish +10 · Koi +30 · Soda 2× · Dodge cans</p>
     <p class="hint">Swipe, A/D or ← → · Click to turn</p>
-    <button class="primary" id="start">Start</button> ` + trophy,
-  );
+    <button class="primary" id="start">Start</button> ` + trophy);
   $('trophy').onclick = () => board(home);
   function select(delta) {
     cat = (cat + delta + cats.length) % cats.length;
@@ -70,13 +52,9 @@ function home() {
   $('start').onclick = start;
 }
 function start() {
-  if (track) {
-    track.volume = musicVolume;
-    track.currentTime = 0;
-  }
+  if (track) Object.assign(track, {volume: musicVolume, currentTime: 0});
   round = new Round(Math.random, effect);
-  fx = [];
-  bounce = elapsed = 0;
+  fx.length = bounce = elapsed = 0;
   resume();
 }
 function resume() {
@@ -89,31 +67,26 @@ function resume() {
 function pause() {
   if (state !== 'play') return;
   cancelAnimationFrame(raf);
-  screen(
-    'pause',
-    '<h2>Paused</h2><p>' +
-      clock(Math.ceil(duration - round.time)) +
-      ' left · ' +
-      round.score +
-      ' points</p><button class="primary" id="resume">Resume</button><div><button id="exit" class="link">End round</button></div>',
-  );
+  screen('pause', `<h2>Paused</h2>
+    <p>${clock(Math.ceil(duration-round.time))} left · ${round.score} points</p>
+    <button class="primary" id="resume">Resume</button>
+    <div><button id="exit" class="link">End round</button></div>`);
   $('resume').onclick = resume;
   $('exit').onclick = home;
 }
 function update() {
   draw();
-  if ($('points').dataset.score != round.score) {
-    $('points').dataset.score = round.score;
-    $('points').textContent = round.score.toLocaleString('en-US');
-  }
-  const left = Math.ceil(duration - round.time);
-  if (track && left <= 3) track.volume = (musicVolume * (duration - round.time)) / 3;
-  if ($('timer').dataset.left != left) {
-    $('timer').dataset.left = left;
-    $('timer').textContent = clock(left);
-  }
+  const left = duration - round.time;
+  if (track && left <= 3) track.volume = musicVolume * left / 3;
+  display($('points'), round.score, n => n.toLocaleString('en-US'));
+  display($('timer'), Math.ceil(left), clock);
   if ($('boost').hidden === !!round.boost) $('boost').hidden = !round.boost;
-  if (round.boost) $('boost').querySelector('meter').value = round.boost;
+  if (round.boost) meter.value = round.boost;
+}
+function display(el, value, format) {
+  if (el.dataset.value == value) return;
+  el.dataset.value = value;
+  el.textContent = format(value);
 }
 function frame(now) {
   if (state !== 'play') return;
@@ -128,97 +101,56 @@ function frame(now) {
   else raf = requestAnimationFrame(frame);
 }
 // Touch browsers may send the last movement with pointerup.
-let touch;
 main.onpointerdown = (e) => {
   if (state !== 'play' || e.target.closest('button,a') || !e.isPrimary || e.button) return;
   if (e.pointerType === 'mouse') {
     main.focus({ preventScroll: true });
     round.dir *= -1;
-    return;
-  }
-  touch = e.clientX;
-  main.setPointerCapture(e.pointerId);
-};
-main.onpointermove = (e) => {
-  if (state !== 'play' || !e.isPrimary || touch == null || !main.hasPointerCapture(e.pointerId))
-    return;
-  const dx = e.clientX - touch;
-  if (Math.abs(dx) >= 12) {
-    round.dir = Math.sign(dx);
+  } else {
     touch = e.clientX;
+    main.setPointerCapture(e.pointerId);
   }
 };
-main.onpointerup = (e) => {
-  if (e.isPrimary) {
-    main.onpointermove(e);
-    touch = null;
-  }
+main.onpointermove = main.onpointerup = e => {
+  if (!e.isPrimary || touch == null || !main.hasPointerCapture(e.pointerId)) return;
+  const dx = e.clientX - touch;
+  if (Math.abs(dx) >= 12) { round.dir = Math.sign(dx); touch = e.clientX; }
+  if (e.type === 'pointerup') touch = null;
 };
 main.onpointercancel = () => (touch = null);
-window.onkeydown = (e) => {
-  if (e.key === 'Escape' && !e.repeat && state !== 'play') {
-    ($('close') || $('resume'))?.click();
-    return;
-  }
-  if (state === 'play' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    const key = e.key.toLowerCase();
-    if (['a', 'd', 'arrowleft', 'arrowright'].includes(key)) {
-      e.preventDefault();
-      round.dir = ['a', 'arrowleft'].includes(key) ? -1 : 1;
-    }
-    if ((key === 'escape' || key === 'p') && !e.repeat) pause();
-  }
+const direction = { a: -1, d: 1, arrowleft: -1, arrowright: 1 };
+window.onkeydown = e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === 'escape' && !e.repeat) return ($('close') || $('resume') || $('pause')).click();
+  if (state !== 'play') return;
+  if (key === 'p' && !e.repeat) return pause();
+  if (!Object.hasOwn(direction, key)) return;
+  e.preventDefault();
+  round.dir = direction[key];
 };
 $('pause').onclick = pause;
-$('mute').onclick = () => {
-  muted = !muted;
-  save('mute', muted);
-  muteIcon();
-};
-function muteIcon() {
-  $('mute').classList.toggle('off', muted);
-  syncMusic();
-  $('mute').setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound');
-}
 $('expand').onclick = async () => {
   if (document.fullscreenElement) return document.exitFullscreen();
-  try {
-    await document.documentElement.requestFullscreen();
-  } catch {
-    if (state === 'play') pause();
+  try { await document.documentElement.requestFullscreen(); }
+  catch {
+    pause();
     const tab = window.open(location.href, '_blank');
-    if (tab) {
-      try {
-        tab.opener = null;
-      } catch {}
-    } else {
-      $('fallback').href = location.href;
-      $('fallback').hidden = false;
-    }
+    if (tab) { try { tab.opener = null; } catch {} }
+    else Object.assign($('fallback'), {href: location.href, hidden: false});
   }
 };
-let landscape = innerWidth > innerHeight;
-window.onresize = () => {
-  if (!initialized) return;
-  if (landscape !== innerWidth > innerHeight) pause();
-  landscape = innerWidth > innerHeight;
-  resize();
-  draw();
-};
+matchMedia('(orientation: landscape)').addEventListener('change', pause);
+window.onresize = () => { if (round) { resize(); draw(); } };
 window.addEventListener('orientationchange', pause);
 window.screen.orientation?.addEventListener('change', pause);
 document.addEventListener('fullscreenchange', () => {
-  const button = $('expand');
-  button.setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen');
+  $('expand').setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen');
 });
-document.onvisibilitychange = () => {
-  if (document.hidden) pause();
-};
+document.onvisibilitychange = () => { if (document.hidden) pause(); };
 ready.then(() => {
-  initialized = true;
   resize();
-  muteIcon();
-  $('boost').querySelector('meter').max = boostSeconds;
+  meter.max = boostSeconds;
   $('boost').querySelector('img').src = media.item1;
   home();
 });
