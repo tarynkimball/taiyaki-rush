@@ -40,6 +40,24 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
         );
       }
     }
+    // Touch viewports keep the scenery, and scale movement and artwork together.
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [844, 390],
+      [960, 480],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForFunction(
+        ([w, h]) => Math.abs(canvas.width - w) < 2 && Math.abs(canvas.height - h) < 2,
+        [width, height],
+      );
+      assert(
+        await value(
+          '!cabinet && W===600 && H===900 && Math.abs(scale-Math.min(innerWidth/W,innerHeight/H))<.001',
+        ),
+      );
+    }
     await p.focus('#start');
     await p.keyboard.press('ArrowLeft');
     assert.equal(await value('cat'), 1);
@@ -51,19 +69,23 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     assert.equal(await value('cat'), 1);
     await p.waitForFunction(() => !track.loop && track.currentTime > 0);
     assert.equal(await p.innerText('#timer'), '2:00');
-    await p.click('#music');
-    assert(await value('track.paused&&!muted'));
-    await p.click('#music');
-    await p.waitForFunction(() => !track.paused);
     await p.click('#pause');
     assert(await value('track.paused'));
+    await p.click('#music');
+    assert(await value('musicOff&&!muted'));
+    await p.click('#resume');
+    assert(await value('track.paused'));
+    await p.click('#pause');
+    await p.click('#music');
     await p.click('#resume');
     await p.waitForFunction(() => !track.paused);
     await p.keyboard.press('a');
     assert.equal(await value('round.dir'), -1);
     await p.mouse.click(100, 200);
     assert.equal(await value('round.dir'), 1);
+    await p.click('#pause');
     await p.click('#mute');
+    await p.click('#resume');
     assert(await value('track.paused&&muted&&round.dir===1'));
     await p.keyboard.press('ArrowLeft');
     assert.equal(await value('round.dir'), -1);
@@ -100,6 +122,8 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     await p.click('#again');
     assert(await value('track.volume===musicVolume && track.currentTime<1'));
     assert(await value('round.score===0&&state==="play"'));
+    await value('round.catch(1);update()');
+    assert(await value("document.querySelector('meter').max===20 && round.boost>19"));
     await p.reload();
     await p.click('#trophy');
     assert.match(await p.innerText('ol'), /CAT/);
@@ -132,6 +156,37 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     await p.click('#start');
     await value('submitScore("DOG",500);board(home)');
     assert.match(await p.innerText('ol'), /DOG/);
+    const desktop = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    await desktop.goto(local('taiyaki-rush.html'));
+    await desktop.waitForSelector('#start', { timeout: 3000 });
+    assert(
+      await desktop.evaluate(
+        () => cabinet && canvas.clientWidth === 480 && canvas.clientHeight === 720,
+      ),
+    );
+    await desktop.click('#start');
+    await desktop.evaluate(() => round.catch(1));
+    await desktop.waitForSelector('#boost');
+    assert(
+      await desktop.evaluate(() => {
+        const box = (id) => document.getElementById(id).getBoundingClientRect();
+        const area = canvas.getBoundingClientRect(),
+          time = box('timer'),
+          score = box('points'),
+          pause = box('pause'),
+          bar = box('boost');
+        return (
+          time.left >= area.left &&
+          time.right < score.left &&
+          Math.abs(score.x + score.width / 2 - innerWidth / 2) < 1 &&
+          score.right < pause.left &&
+          pause.right <= area.right &&
+          bar.top > pause.bottom &&
+          bar.right <= area.right
+        );
+      }),
+    );
+    await desktop.close();
     assert.deepEqual(errors, []);
     console.log(
       'Offline, controls, audio decoding, rotation, full round, initials, persistence, small menus, iframe and blocked storage passed.',

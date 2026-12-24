@@ -41,7 +41,7 @@ test('seven visible, unlimited score, half-up, empty plate safe', () => {
   r.catch(2);
   assert.deepEqual([r.stack, r.score, r.spills], [0, 229, 1]);
 });
-test('boost doubles points, lasts 30 seconds even after spills', () => {
+test('boost doubles points, lasts 20 seconds even after spills', () => {
   const r = new Round();
   r.next = r.nextKoi = Infinity;
   r.catch(1);
@@ -49,7 +49,7 @@ test('boost doubles points, lasts 30 seconds even after spills', () => {
   r.catch(2);
   r.catch(0);
   assert.equal(r.score, 38);
-  for (let i = 0; i < 30 * HZ - 1; i++) r.step();
+  for (let i = 0; i < 20 * HZ - 1; i++) r.step();
   assert(r.boost > 0);
   r.step();
   assert.equal(r.boost, 0);
@@ -90,7 +90,7 @@ test('scores validate entries and preserve ties', () => {
 test('fish at the rim count, near-miss cans are safe, and soda reach stays unchanged', () => {
   for (const stack of [0, 3, 7])
     for (const direction of [-1, 1])
-      for (const boost of [0, 30]) {
+      for (const boost of [0, 20]) {
         function contact(kind, offset) {
           const r = new Round();
           r.stack = stack;

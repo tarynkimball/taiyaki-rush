@@ -508,3 +508,145 @@ button:focus:not(:focus-visible) {
     margin-bottom: 0.68em;
   }
 }
+/* The decorative frame lives outside the interactive game. */
+body.arcade {
+  background-color: #172f49;
+  background-image:
+    radial-gradient(
+      circle at 50% 100%,
+      transparent 20%,
+      #ffffff0d 21% 23%,
+      transparent 24% 35%,
+      #ffffff0d 36% 38%,
+      transparent 39% 50%,
+      #ffffff0d 51% 53%,
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      transparent 20%,
+      #ffffff0d 21% 23%,
+      transparent 24% 35%,
+      #ffffff0d 36% 38%,
+      transparent 39% 50%,
+      #ffffff0d 51% 53%,
+      transparent 54%
+    ),
+    linear-gradient(#233f5b, #11243f);
+  background-size:
+    64px 32px,
+    64px 32px,
+    100% 100%;
+  background-position:
+    0 0,
+    32px 16px,
+    0 0;
+}
+.cabinet {
+  margin: 0 auto;
+  box-shadow:
+    0 0 0 3px #502518,
+    0 0 0 7px #ffca54,
+    0 0 0 10px #602816,
+    0 0 35px 12px #06182b88;
+}
+
+.cabinet .panel {
+  max-width: 94%;
+  font-size: clamp(13px, 2.7vh, 26px);
+  padding: 0.85em;
+}
+.cabinet h1 {
+  font-size: min(7.8vh, 92px);
+}
+.cabinet #tools {
+  right: 2%;
+  top: 1.3%;
+  gap: 5px;
+  flex-direction: row;
+}
+.cabinet #tools button {
+  width: clamp(40px, 6.8vh, 64px);
+}
+.cabinet.live #tools button:not(#pause) {
+  display: none;
+}
+.cabinet #menu {
+  padding: 1vh 1%;
+}
+.cabinet[data-screen='home'] #menu {
+  padding-top: 10vh;
+}
+.cabinet #portrait {
+  height: 26vh;
+}
+/* In-game header stays inside the festival on every display. */
+main.live {
+  --inset: max(2.4%, env(safe-area-inset-top));
+  --control: clamp(40px, 6.6vh, 65px);
+  --edge: max(4%, calc(50% - 29vh));
+}
+.live #tools button:not(#pause) {
+  display: none;
+}
+.live #tools {
+  top: var(--inset);
+  right: var(--edge);
+}
+#tools #pause {
+  width: var(--control);
+  height: var(--control);
+  border-radius: 30%;
+  background: linear-gradient(#ffdf70, #ffb321);
+  box-shadow:
+    inset 0 0.11em #fff2a1,
+    inset 0 -0.15em #e58714,
+    0 0.08em #562713;
+}
+.live #hud {
+  font-size: clamp(16px, min(3.6vh, 5.5vw), 34px);
+}
+.live #hud span {
+  top: var(--inset);
+  height: var(--control);
+  display: grid;
+  place-items: center;
+  padding: 0 0.52em;
+  font-variant-numeric: tabular-nums;
+}
+.live #timer {
+  left: var(--edge);
+  transform: none;
+  font-size: 0.85em;
+}
+.live #points {
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 5.5em;
+  border-radius: 0.58em;
+  background: #fff6db;
+  box-shadow:
+    inset 0 0 0 0.15em #ffbe38,
+    inset 0 0 0 0.22em #ffdf75,
+    0 0.12em #542413;
+}
+.live #boost {
+  left: auto;
+  right: var(--edge);
+  top: calc(var(--inset) + var(--control) + 1.4%);
+  transform: none;
+  font-size: 0.77em;
+  gap: 0.2em;
+  padding: 0.2em 0.4em;
+}
+.live meter {
+  width: min(12vw, 7vh);
+}
+@media (orientation: landscape) and (max-height: 479px) {
+  main.live {
+    --edge: 7%;
+  }
+  .live #hud span {
+    height: clamp(28px, 10vh, 40px);
+  }
+}

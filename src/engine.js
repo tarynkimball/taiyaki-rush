@@ -2,6 +2,7 @@
 // Coordinates are fractions of the playable width and height, independent of pixels.
 const HZ = 120,
   duration = 120,
+  boostSeconds = 20,
   plateY = 0.795,
   layer = 0.022;
 // Horizontal distance from the plate center in playable-width units.
@@ -59,7 +60,7 @@ class Round {
   catch(kind) {
     if (kind === 1) {
       this.sodas++;
-      this.until = this.ticks + 30 * HZ;
+      this.until = this.ticks + boostSeconds * HZ;
       this.event('boost', '2×');
     } else if (kind === 0 || kind === KOI) {
       const points = (kind === KOI ? 30 : 10) * (this.boost ? 2 : 1),

@@ -14,7 +14,7 @@ const path = require('node:path');
       const result = await p.evaluate(async () => {
         round.ticks = 83 * HZ;
         round.next = round.ticks;
-        round.until = round.ticks + 30 * HZ;
+        round.until = round.ticks + boostSeconds * HZ;
         round.stack = 7;
         const times = [];
         for (let i = 0; i < 151; i++) times.push(await new Promise(requestAnimationFrame));

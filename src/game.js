@@ -218,6 +218,7 @@ ready.then(() => {
   initialized = true;
   resize();
   muteIcon();
+  $('boost').querySelector('meter').max = boostSeconds;
   $('boost').querySelector('img').src = media.item1;
   home();
 });

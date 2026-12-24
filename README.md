@@ -9,13 +9,15 @@ Extract the ZIP, then open **taiyaki-rush.html** in a browser. In the source rep
 - Press **A / D** or **← / →**, swipe left or right, or click the playfield to reverse. The cat keeps walking, even at a wall.
 - Aim the top of the plate stack under falling fish. Golden fish earn 10 points. Watch for 8 sparkling orange-and-black koi taiyaki each round. Each earns 30 points, or 60 during a soda burst. After seven visible fish, catches still count.
 - Avoid the crushed blue **BOSS Coffee can**. It clears a full or partial stack and deducts 10% of the score, rounded to the nearest whole point. An empty plate is safe.
-- Catch a melon soda for 30 seconds of faster movement, faster drops and double points. The two sodas appear with **1:30** and **0:40** left. A spill doesn't cancel the boost.
-- Press **P**, **Escape** or the pause button to pause. Select **Resume** after turning your phone. On small screens, pause to change sound or enter fullscreen.
+- Catch a melon soda for 20 seconds of faster movement, faster drops and double points. The two sodas appear with **1:30** and **0:40** left. A spill doesn't cancel the boost.
+- Press **P**, **Escape** or the pause button to pause. Select **Resume** after turning your phone. Pause to change sound or enter fullscreen.
 - “Sunny Shopping Street” plays once per round and fades over the last three seconds. Toggle the music note for music alone or the speaker for all sound.
 
 Use the trophy to view the local board. Enter three letters by typing, tapping the arrows or swiping a letter. Use the left and right keys to select a slot and the up and down keys to change it. Choose Save Score to submit. Earlier scores win ties. Play Again restarts with the same cat.
 
 Preferences and scores stay in this browser at this address. Direct file storage varies by browser. When storage is blocked, scores last for the current page only. Scores are never sent to a server.
+
+On wide desktop screens the playfield sits between decorative arcade sidebars. The timer, centered score, pause button and soda gauge stay inside the game screen. Phones use the same playfield with festival scenery filling the remaining space. For the largest view on a phone, play upright.
 
 ## Local server and embed preview
 

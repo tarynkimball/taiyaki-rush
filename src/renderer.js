@@ -14,18 +14,35 @@ const ready = Promise.all(
 const backdrop = document.createElement('canvas'),
   scenery = backdrop.getContext('2d', { alpha: false });
 let shade = -1;
+// The logical 600 × 900 arena never changes shape. Only the artwork
+// extends beyond it, so the travel and catch windows match in every embed.
+const arenaWidth = 600,
+  arenaHeight = 900;
+let scale, originX, originY, cabinet;
+function paintScenery(image) {
+  const w = backdrop.width,
+    h = backdrop.height;
+  const width = Math.max(w, 2 * h);
+  scenery.drawImage(image, (w - width) / 2, 0, width, h);
+}
 function background(t) {
   const fade = Math.floor(320 * Math.min(1, Math.max(0, (t - 25) / 80)));
   if (shade !== fade) {
     shade = fade;
-    const bw = Math.max(W, H * 2),
-      left = (W - bw) / 2;
-    scenery.drawImage(images.day, left, 0, bw, H);
+    paintScenery(images.day);
     scenery.globalAlpha = fade / 320;
-    scenery.drawImage(images.dusk, left, 0, bw, H);
+    paintScenery(images.dusk);
     scenery.globalAlpha = 1;
+    if (!cabinet && originX > 0) {
+      // On small landscape screens keep the festival visible outside the lane.
+      scenery.fillStyle = 'rgba(49,26,47,.23)';
+      scenery.fillRect(0, 0, originX, backdrop.height);
+      scenery.fillRect(backdrop.width - originX, 0, originX, backdrop.height);
+    }
   }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(backdrop, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, originX, originY);
   if (fade > 100) {
     ctx.save();
     ctx.globalAlpha = (0.6 * fade) / 320;
@@ -38,23 +55,30 @@ function background(t) {
     ctx.restore();
   }
 }
-let W,
-  H,
-  size,
-  margin,
-  range,
-  fx = [],
+const W = arenaWidth,
+  H = arenaHeight,
+  size = 192,
+  margin = size * 0.71 - W * 0.055,
+  range = W - 2 * margin;
+let fx = [],
   bounce = 0;
 function resize() {
-  const scale = Math.min(devicePixelRatio, 2, Math.sqrt(1500000 / (innerWidth * innerHeight)));
-  W = canvas.width = Math.round(innerWidth * scale);
-  H = canvas.height = Math.round(innerHeight * scale);
-  backdrop.width = W;
-  backdrop.height = H;
+  cabinet = matchMedia(
+    '(min-width: 768px) and (min-height: 480px) and (min-aspect-ratio: 1/1) and (pointer: fine)',
+  ).matches;
+  main.classList.toggle('cabinet', cabinet);
+  document.body.classList.toggle('arcade', cabinet);
+  const width = cabinet ? (innerHeight * W) / H : innerWidth;
+  canvas.style.width = width + 'px';
+  main.style.width = width + 'px';
+  const density = Math.min(devicePixelRatio, 2, Math.sqrt(1500000 / (width * innerHeight)));
+  backdrop.width = canvas.width = Math.max(1, Math.round(width * density));
+  backdrop.height = canvas.height = Math.max(1, Math.round(innerHeight * density));
+  scale = Math.min(canvas.width / W, canvas.height / H);
+  originX = (canvas.width - W * scale) / 2;
+  // Keep paws near the street on tall displays, with extra sky above.
+  originY = (canvas.height - H * scale) * 0.84;
   shade = -1;
-  size = Math.min(W * 0.36, H * 0.38);
-  margin = Math.max(0, size * 0.71 - W * 0.055);
-  range = W - 2 * margin;
 }
 function px(x) {
   return margin + x * range;
@@ -100,7 +124,7 @@ function draw() {
   if (state === 'home' || (state === 'board' && !r.ticks)) return;
   if (r.boost) {
     ctx.fillStyle = '#68ff7438';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(-originX / scale, -originY / scale, canvas.width / scale, canvas.height / scale);
     ctx.strokeStyle = '#ffffffa3';
     ctx.lineWidth = H * 0.002;
     for (let i = 1; i <= 32; i++) {
