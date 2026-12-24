@@ -2,6 +2,12 @@
 
 A two-minute Local Konbini festival game. The standalone release runs offline and keeps a local Top 10.
 
+## Downloads
+
+- [Play offline](https://github.com/tarynkimball/taiyaki-rush/releases/latest/download/taiyaki-rush.html) — download and open the HTML file in a browser.
+- [Wix owner package](https://github.com/tarynkimball/taiyaki-rush/releases/latest/download/Taiyaki-Rush-Wix.zip) — includes the backend and [setup guide](WIX.md).
+- [Wix HTML](https://github.com/tarynkimball/taiyaki-rush/releases/latest/download/taiyaki-rush-wix.html) — use after installing the Rush backend.
+
 ## Play
 
 Extract the ZIP, then open **taiyaki-rush.html** in a browser. In the source repository, that file is under **dist**. Use the on-screen arrows or ← and → to choose Tuxedo or Orange Tabby, then press **Start**. Both cats play identically.
