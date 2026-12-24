@@ -16,7 +16,36 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     p.setDefaultTimeout(3000);
     const value = (s) => p.evaluate(s);
     await p.goto(local('taiyaki-rush.html'));
-    await p.click('.cats button:last-child');
+    for (const [width, height] of [
+      [1088, 1499],
+      [544, 750],
+      [344, 172],
+      [320, 568],
+      [960, 480],
+    ]) {
+      await p.setViewportSize({ width, height });
+      for (const id of ['nextCat', 'prevCat']) {
+        await p.tap('#' + id);
+        assert.equal(await p.innerText('#catName'), id === 'nextCat' ? 'Orange Tabby' : 'Tuxedo');
+        assert(
+          await value(`(()=>{
+          const panel=menu.firstElementChild.getBoundingClientRect();
+          return menu.scrollHeight<=menu.clientHeight+1 && menu.scrollWidth<=menu.clientWidth+1 &&
+            [...document.querySelectorAll('.cats > *')].every(el=>{
+              const rect=el.getBoundingClientRect();
+              return rect.left>=panel.left && rect.right<=panel.right && rect.width>0
+            })
+        })()`),
+          'carousel fit ' + width,
+        );
+      }
+    }
+    await p.focus('#start');
+    await p.keyboard.press('ArrowLeft');
+    assert.equal(await value('cat'), 1);
+    await p.keyboard.press('ArrowRight');
+    assert.equal(await value('cat'), 0);
+    await p.click('#nextCat');
     await p.click('#start');
     await p.waitForFunction(() => Object.keys(buffers).length === 9);
     assert.equal(await value('cat'), 1);

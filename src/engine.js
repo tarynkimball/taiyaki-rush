@@ -4,6 +4,9 @@ const HZ = 120,
   duration = 180,
   plateY = 0.795,
   layer = 0.022;
+// Horizontal distance from the plate center in playable-width units.
+// Generous fish edges, unchanged soda reach, and only direct can contact.
+const catchRadius = [0.13, 0.081, 0.055];
 class Round {
   constructor(random = Math.random, event = () => {}) {
     Object.assign(this, {
@@ -95,7 +98,7 @@ class Round {
       d.y += dy;
       if (!d.passed && d.y >= this.top) {
         d.passed = true;
-        if (Math.abs(this.x - d.x) <= 0.081) {
+        if (Math.abs(this.x - d.x) <= catchRadius[d.kind]) {
           this.catch(d.kind);
           this.drops.splice(i, 1);
           continue;

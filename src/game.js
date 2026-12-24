@@ -31,25 +31,42 @@ function home() {
   state = 'home';
   fx = [];
   bounce = 0;
+  const cats = [
+    ['Tuxedo', media.tux],
+    ['Orange Tabby', media.tabby],
+  ];
   screen(
     'home',
-    '<h1>Taiyaki <i>Rush</i></h1><div>Choose your cat</div><div class="cats"><button><img alt="" src="' +
-      media.tux +
-      '">Tuxedo</button><button><img alt="" src="' +
-      media.tabby +
-      '">Orange Tabby</button></div><p class="hint">Catch fish · Dodge cans · Soda doubles points</p><p class="hint">Swipe, A/D or ← → · Click to turn</p><button class="primary" id="start">Start</button> ' +
-      trophy,
+    `
+    <h1>Taiyaki <i>Rush</i></h1>
+    <div>Choose your cat</div>
+    <div class="cats">
+      <button id="prevCat" aria-label="Previous cat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none"/></svg></button>
+      <img id="portrait" alt="" draggable="false">
+      <button id="nextCat" aria-label="Next cat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none"/></svg></button>
+    </div>
+    <div id="catName" aria-live="polite"></div>
+    <p class="hint">Catch fish · Dodge cans · Soda doubles points</p>
+    <p class="hint">Swipe, A/D or ← → · Click to turn</p>
+    <button class="primary" id="start">Start</button> ` + trophy,
   );
   $('trophy').onclick = () => board(home);
-  const buttons = menu.querySelectorAll('.cats button');
-  function select(n) {
-    cat = n;
-    save('cat', cat);
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === cat));
-    draw();
+  function select(delta) {
+    cat = (cat + delta + cats.length) % cats.length;
+    $('portrait').src = cats[cat][1];
+    $('portrait').classList.toggle('tux', cat === 0);
+    $('catName').textContent = cats[cat][0];
+    if (delta) save('cat', cat);
   }
-  buttons.forEach((b, i) => (b.onclick = () => select(i)));
-  select(cat);
+  $('prevCat').onclick = () => select(-1);
+  $('nextCat').onclick = () => select(1);
+  menu.onkeydown = (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    select(e.key === 'ArrowLeft' ? -1 : 1);
+  };
+  select(0);
+  draw();
   $('start').onclick = start;
 }
 function start() {

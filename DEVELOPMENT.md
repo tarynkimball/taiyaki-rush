@@ -3,6 +3,7 @@
 Keep this project isolated from Taiyaki Hop. Edit index.html, src and assets, then run `node build.mjs`. The HTML template is a build input. Open dist/taiyaki-rush.html to play.
 
 - engine.js owns a 120 Hz round clock, normalized movement and collision timing. Drop kinds 0, 1 and 2 represent taiyaki, soda and the crushed can. Drops crossing the top once cannot be caught from the side. A reach limit on soda positions leaves time to steer from the edges.
+- Horizontal contact uses separate tolerances for fish (13%), soda (8.1%) and cans (5.5%) relative to the playable span. Each is the maximum distance from the plate center at the top crossing.
 - renderer.js maps that world into a responsive canvas capped near 1.5 million pixels, caches the background and draws the walking poses, stack and transient effects. The sprite sheet has three columns and two rows, one per cat.
 - game.js owns the animation loop, menu transitions, focus and inputs. audio.js prepares local WAV cues on the first play gesture. No music file is included.
 - scores.js ranks local results. arcade.js handles the initials prompt and board. storage.js uses rush.* keys and falls back to memory on errors. The short initials blocklist is a basic filter. Web Locks serialize writes where available. Other browsers may overwrite simultaneous submissions.

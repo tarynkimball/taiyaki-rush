@@ -80,3 +80,28 @@ test('scores validate entries and preserve ties', () => {
   assert(!allowed('XXX'));
   assert(allowed('ABC'));
 });
+test('fish at the rim count, near-miss cans are safe, and soda reach stays unchanged', () => {
+  for (const stack of [0, 3, 7])
+    for (const direction of [-1, 1])
+      for (const boost of [0, 30]) {
+        function contact(kind, offset) {
+          const r = new Round();
+          r.stack = stack;
+          r.dir = direction;
+          r.until = boost * HZ;
+          r.drops.push({
+            x: r.x + direction * (offset + (boost ? 0.61 : 0.425) / HZ),
+            y: r.top - 0.0001,
+            kind,
+          });
+          r.step();
+          return !r.drops.length;
+        }
+        assert(contact(0, 0.125));
+        assert(!contact(0, 0.14));
+        assert(contact(1, 0.08));
+        assert(!contact(1, 0.09));
+        assert(contact(2, 0.05));
+        assert(!contact(2, 0.06));
+      }
+});

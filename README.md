@@ -4,7 +4,7 @@ A three-minute Local Konbini festival game. This release runs offline and keeps 
 
 ## Play
 
-Extract the ZIP, then open **taiyaki-rush.html** in a browser. In the source repository, that file is under **dist**. Select Tuxedo or Orange Tabby and press **Start**. Both cats play identically.
+Extract the ZIP, then open **taiyaki-rush.html** in a browser. In the source repository, that file is under **dist**. Use the on-screen arrows or ← and → to choose Tuxedo or Orange Tabby, then press **Start**. Both cats play identically.
 
 - Press **A / D** or **← / →**, swipe left or right, or click the playfield to reverse. The cat keeps walking, even at a wall.
 - Aim the top of the plate stack under falling fish. Each catch earns 10 points. After seven visible fish, catches still count.

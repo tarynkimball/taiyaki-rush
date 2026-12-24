@@ -177,39 +177,6 @@ h2 {
   font-size: 1.35em;
   min-width: 7em;
 }
-.cats {
-  display: flex;
-  justify-content: center;
-  gap: 1em;
-  margin: 0.55em 0 0.8em;
-}
-.cats button {
-  position: relative;
-  border-radius: 1em;
-  background: #fff0d2;
-  padding: 0.35em 0.7em 0.48em;
-  border-color: transparent;
-  box-shadow: none;
-}
-.cats img {
-  display: block;
-  margin: auto;
-  height: min(28vh, 29vw);
-  border-radius: 1em;
-}
-.cats button[aria-pressed='true'] {
-  border-color: #ef9e05;
-}
-.cats button[aria-pressed='true']:after {
-  content: '✓';
-  position: absolute;
-  right: -0.2em;
-  top: -0.3em;
-  background: orange;
-  border-radius: 50%;
-  width: 1.4em;
-  color: white;
-}
 .hint {
   font-size: 0.85em;
 }
@@ -225,15 +192,6 @@ h2 {
   .panel {
     font-size: clamp(11px, 3.7vh, 15px);
     padding: 0.6em 1em;
-  }
-  .cats {
-    margin: 0.25em;
-  }
-  .cats img {
-    height: 25vh;
-  }
-  .cats button {
-    padding: 0.1em 0.65em;
   }
   h1 {
     font-size: 11vh;
@@ -352,24 +310,9 @@ li b {
 [data-screen='initials'] #tools {
   display: none;
 }
-.cats button:first-child img {
-  clip-path: polygon(0 0, 88% 0, 88% 14%, 100% 14%, 100% 100%, 0 100%);
-}
-.cats button[aria-pressed='true']:after {
-  line-height: 1.4;
-}
 @media (max-aspect-ratio: 1/1) {
   .panel {
     width: min(92vw, 24em);
-  }
-  .cats {
-    gap: 0.3em;
-  }
-  .cats button {
-    padding: 0.4em;
-  }
-  .cats img {
-    height: min(38vw, 26vh);
   }
   #timer {
     left: 38%;
@@ -414,12 +357,6 @@ li b {
   }
   [data-screen='home'] .hint {
     display: none;
-  }
-  .cats img {
-    height: min(26vh, 24vw);
-  }
-  .cats button {
-    line-height: 1.05;
   }
   .primary,
   #trophy {
@@ -529,6 +466,56 @@ button:focus:not(:focus-visible) {
   }
 }
 
+.cats {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) auto;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(6px, 2vmin, 20px);
+  margin: 0.45em 0 0.2em;
+}
+.cats button {
+  width: clamp(42px, 8vmin, 70px);
+  height: clamp(42px, 8vmin, 70px);
+  padding: 0;
+  background: var(--gold);
+}
+.cats svg {
+  width: 55%;
+  height: 55%;
+  stroke-width: 4;
+}
+#portrait {
+  display: block;
+  height: min(28vh, 40vw);
+  width: 100%;
+  max-width: min(24vh, 35vw);
+  object-fit: contain;
+  border-radius: 1em;
+}
+#portrait.tux {
+  clip-path: polygon(0 0, 88% 0, 88% 14%, 100% 14%, 100% 100%, 0 100%);
+}
+#catName {
+  margin-bottom: 0.55em;
+}
+@media (max-height: 420px) {
+  .cats {
+    margin: 0.14em 0;
+  }
+  #portrait {
+    height: 24vh;
+  }
+  #catName {
+    margin-bottom: 0.28em;
+  }
+}
+@media (max-height: 220px) {
+  #catName {
+    margin-bottom: 0.68em;
+  }
+}
+
   </style>
   <main tabindex="0" aria-label="Taiyaki Rush">
     <canvas></canvas>
@@ -559,6 +546,9 @@ const HZ = 120,
   duration = 180,
   plateY = 0.795,
   layer = 0.022;
+// Horizontal distance from the plate center in playable-width units.
+// Generous fish edges, unchanged soda reach, and only direct can contact.
+const catchRadius = [0.13, 0.081, 0.055];
 class Round {
   constructor(random = Math.random, event = () => {}) {
     Object.assign(this, {
@@ -650,7 +640,7 @@ class Round {
       d.y += dy;
       if (!d.passed && d.y >= this.top) {
         d.passed = true;
-        if (Math.abs(this.x - d.x) <= 0.081) {
+        if (Math.abs(this.x - d.x) <= catchRadius[d.kind]) {
           this.catch(d.kind);
           this.drops.splice(i, 1);
           continue;
@@ -1122,25 +1112,42 @@ function home() {
   state = 'home';
   fx = [];
   bounce = 0;
+  const cats = [
+    ['Tuxedo', media.tux],
+    ['Orange Tabby', media.tabby],
+  ];
   screen(
     'home',
-    '<h1>Taiyaki <i>Rush</i></h1><div>Choose your cat</div><div class="cats"><button><img alt="" src="' +
-      media.tux +
-      '">Tuxedo</button><button><img alt="" src="' +
-      media.tabby +
-      '">Orange Tabby</button></div><p class="hint">Catch fish · Dodge cans · Soda doubles points</p><p class="hint">Swipe, A/D or ← → · Click to turn</p><button class="primary" id="start">Start</button> ' +
-      trophy,
+    `
+    <h1>Taiyaki <i>Rush</i></h1>
+    <div>Choose your cat</div>
+    <div class="cats">
+      <button id="prevCat" aria-label="Previous cat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none"/></svg></button>
+      <img id="portrait" alt="" draggable="false">
+      <button id="nextCat" aria-label="Next cat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none"/></svg></button>
+    </div>
+    <div id="catName" aria-live="polite"></div>
+    <p class="hint">Catch fish · Dodge cans · Soda doubles points</p>
+    <p class="hint">Swipe, A/D or ← → · Click to turn</p>
+    <button class="primary" id="start">Start</button> ` + trophy,
   );
   $('trophy').onclick = () => board(home);
-  const buttons = menu.querySelectorAll('.cats button');
-  function select(n) {
-    cat = n;
-    save('cat', cat);
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === cat));
-    draw();
+  function select(delta) {
+    cat = (cat + delta + cats.length) % cats.length;
+    $('portrait').src = cats[cat][1];
+    $('portrait').classList.toggle('tux', cat === 0);
+    $('catName').textContent = cats[cat][0];
+    if (delta) save('cat', cat);
   }
-  buttons.forEach((b, i) => (b.onclick = () => select(i)));
-  select(cat);
+  $('prevCat').onclick = () => select(-1);
+  $('nextCat').onclick = () => select(1);
+  menu.onkeydown = (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    select(e.key === 'ArrowLeft' ? -1 : 1);
+  };
+  select(0);
+  draw();
   $('start').onclick = start;
 }
 function start() {
