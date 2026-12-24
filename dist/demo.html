@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Taiyaki Rush · Embedded test</title>
+  <style>
+    body {
+      margin: 24px auto;
+      text-align: center;
+      background: #fff2d6;
+      color: #4d2418;
+      font: 18px system-ui;
+      max-width: 1000px;
+    }
+    iframe {
+      border: 0;
+      width: min(100%, 344px);
+      aspect-ratio: 2;
+      display: block;
+      margin: 24px auto;
+      resize: both;
+      overflow: auto;
+    }
+    button,
+    a {
+      padding: 10px;
+      color: inherit;
+    }
+    footer {
+      height: 95vh;
+    }
+  </style>
+  <h1>Taiyaki Rush</h1>
+  <p>Try the small frame, switch sizes, or <a href="taiyaki-rush.html">open the game</a>.</p>
+  <button onclick="resizeGame('344px', 2)">344 × 172</button>
+  <button onclick="resizeGame('100%', 2)">Wide</button>
+  <button onclick="resizeGame('375px', 0.6)">Portrait</button>
+  <iframe title="Taiyaki Rush" src="taiyaki-rush.html" allowfullscreen></iframe>
+  <footer>Scroll here to test the host page.</footer>
+  <script>
+    function resizeGame(width, ratio) {
+      Object.assign(document.querySelector('iframe').style, {
+        width: 'min(100%,' + width + ')',
+        aspectRatio: ratio,
+        height: 'auto',
+      });
+    }
+  </script>
+</html>

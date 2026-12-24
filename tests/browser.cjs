@@ -1,0 +1,102 @@
+// Optional Playwright suite. No network or real user storage.
+const { chromium } = require('playwright'),
+  assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url'),
+  path = require('node:path');
+const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  try {
+    const p = await browser.newPage({ viewport: { width: 960, height: 480 }, hasTouch: true });
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.on('request', (r) => {
+      if (r.url().startsWith('http')) errors.push(r.url());
+    });
+    p.setDefaultTimeout(3000);
+    const value = (s) => p.evaluate(s);
+    await p.goto(local('taiyaki-rush.html'));
+    await p.click('.cats button:last-child');
+    await p.click('#start');
+    await p.waitForFunction(() => Object.keys(buffers).length === 9);
+    assert.equal(await value('cat'), 1);
+    await p.keyboard.press('a');
+    assert.equal(await value('round.dir'), -1);
+    await p.mouse.click(100, 200);
+    assert.equal(await value('round.dir'), 1);
+    await p.click('#mute');
+    assert(await value('muted&&round.dir===1'));
+    await p.keyboard.press('ArrowLeft');
+    assert.equal(await value('round.dir'), -1);
+    const session = await p.context().newCDPSession(p);
+    for (const [type, x] of [
+      ['touchStart', 100],
+      ['touchMove', 200],
+      ['touchEnd', 0],
+    ])
+      await session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: x ? [{ x, y: 270 }] : [],
+      });
+    assert.equal(await value('round.dir'), 1);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForSelector('#resume');
+    const before = await value('round.ticks');
+    await p.waitForTimeout(90);
+    assert.equal(await value('round.ticks'), before);
+    await p.click('#resume');
+    await value(
+      `cancelAnimationFrame(raf);round.catch(0);while(!round.done)round.step();update();over()`,
+    );
+    await p.keyboard.type('xxx');
+    await p.keyboard.press('Enter');
+    assert.match(await p.innerText('#note'), /different/);
+    await p.keyboard.press('ArrowRight');
+    await p.keyboard.type('cat');
+    await p.keyboard.press('Enter');
+    assert.match(await p.innerText('li.new'), /CAT/);
+    await p.click('#again');
+    assert(await value('round.score===0&&state==="play"'));
+    await p.reload();
+    await p.click('#trophy');
+    assert.match(await p.innerText('ol'), /CAT/);
+    assert(await value('muted&&cat===1'));
+    await p.setViewportSize({ width: 344, height: 172 });
+    for (const command of [
+      'home()',
+      'start()',
+      'pause()',
+      'round.score=5000;over()',
+      'results()',
+      'for(let n=0;n<12;n++)submitScore("ABC",n+1);board(home)',
+    ]) {
+      await value(command);
+      assert(await value('menu.scrollHeight<=menu.clientHeight+1'), command);
+    }
+    await p.goto(local('demo.html'));
+    const frame = p.frameLocator('iframe');
+    await frame.locator('#start').tap();
+    await frame.locator('#pause').tap();
+    await frame.locator('#resume').tap();
+    await p.addInitScript(() =>
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw Error('denied');
+        },
+      }),
+    );
+    await p.goto(local('taiyaki-rush.html'));
+    await p.click('#start');
+    await value('submitScore("DOG",500);board(home)');
+    assert.match(await p.innerText('ol'), /DOG/);
+    assert.deepEqual(errors, []);
+    console.log(
+      'Offline, controls, audio decoding, rotation, full round, initials, persistence, small menus, iframe and blocked storage passed.',
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

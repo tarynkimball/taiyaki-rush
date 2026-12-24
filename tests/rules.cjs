@@ -1,0 +1,82 @@
+const test = require('node:test'),
+  assert = require('node:assert/strict');
+const { Round, HZ } = require('../src/engine.js');
+const { rank, allowed, qualifies } = require('../src/scores.js');
+test('only fish, two sodas, and cans across 100 three-minute rounds', () => {
+  for (let seed = 1; seed <= 100; seed++) {
+    let rng = seed;
+    const r = new Round(() => (rng = (rng * 16807) % 2147483647) / 2147483647),
+      sodas = [];
+    const normal = r.spawn.bind(r);
+    r.spawn = (k) => {
+      assert([0, 1, 2].includes(k));
+      normal(k);
+      if (k === 1) {
+        sodas.push(r.time);
+        assert(Math.abs(r.x - r.drops.at(-1).x) <= 0.5);
+      }
+    };
+    while (!r.done) {
+      if (r.ticks % 191 === 0) r.dir *= -1;
+      r.step();
+    }
+    assert.deepEqual(sodas, [45, 120]);
+    r.step();
+    assert.equal(r.time, 180);
+  }
+});
+test('seven visible, unlimited score, half-up, empty plate safe', () => {
+  const r = new Round();
+  for (let i = 0; i < 10; i++) r.catch(0);
+  assert.deepEqual([r.stack, r.score], [7, 100]);
+  r.score = 255;
+  r.catch(2);
+  r.catch(2);
+  assert.deepEqual([r.stack, r.score, r.spills], [0, 229, 1]);
+});
+test('boost doubles points, lasts 30 seconds even after spills', () => {
+  const r = new Round();
+  r.next = Infinity;
+  r.catch(1);
+  r.catch(0);
+  r.catch(2);
+  r.catch(0);
+  assert.equal(r.score, 38);
+  for (let i = 0; i < 30 * HZ - 1; i++) r.step();
+  assert(r.boost > 0);
+  r.step();
+  assert.equal(r.boost, 0);
+  r.catch(0);
+  assert.equal(r.score, 48);
+});
+test('edge, top catches, no side contact', () => {
+  const r = new Round();
+  r.next = Infinity;
+  while (r.time < 2) r.step();
+  assert.equal(r.x, 0.945);
+  r.dir = -1;
+  r.step();
+  assert(r.x < 0.945);
+  r.stack = 6;
+  r.drops.push({ x: r.x, y: r.top - 0.0001, kind: 0 });
+  r.step();
+  assert.equal(r.stack, 7);
+  r.drops.push({ x: r.x, y: r.top + 0.02, kind: 2 });
+  r.step();
+  assert.equal(r.stack, 7);
+});
+test('scores validate entries and preserve ties', () => {
+  const rows = rank(
+    Array.from({ length: 12 }, (_, i) => ({ score: 10, name: 'CAT', i })).concat([
+      null,
+      { score: Infinity, name: 'CAT' },
+    ]),
+  );
+  assert.equal(rows.length, 10);
+  assert.equal(rows[9].i, 9);
+  assert(!qualifies(rows, 10));
+  assert(qualifies(rows, 11));
+  assert(!qualifies([], 0));
+  assert(!allowed('XXX'));
+  assert(allowed('ABC'));
+});
