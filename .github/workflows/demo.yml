@@ -1,10 +1,7 @@
-name: Deploy offline demo
+name: Build both editions and publish offline demo
 on:
   push:
     branches: [main]
-    paths:
-      - dist/taiyaki-rush.html
-      - .github/workflows/demo.yml
   workflow_dispatch:
 
 permissions:
@@ -23,24 +20,47 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and check both editions
+        run: |
+          node build.mjs
+          node build.mjs --wix
+          node --test tests/rules.cjs
+          test -s dist/taiyaki-rush.html
+          grep -q '/_functions/taiyakiRush' dist/taiyaki-rush-wix.html
+          if grep -q '/_functions/' dist/taiyaki-rush.html; then
+            echo 'Unexpected Wix endpoint in offline game'
+            exit 1
+          fi
+      - name: Commit changed builds to main
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dist/taiyaki-rush.html dist/taiyaki-rush-wix.html dist/demo.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Taiyaki Rush builds"
+            git push origin HEAD:main
+          fi
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
           path: site
-      - name: Update the Pages branch
+      - name: Sync only the standalone game
+        id: sync
         working-directory: site
         run: |
           cp ../dist/taiyaki-rush.html index.html
           git add index.html
           if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m "Update offline demo from $(git -C .. rev-parse --short HEAD)"
             git push origin HEAD:gh-pages
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
-      # Pushes made with GITHUB_TOKEN do not automatically trigger Pages builds.
+      # Bot pushes do not trigger another workflow or a Pages build.
       - name: Request a Pages build
+        if: steps.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

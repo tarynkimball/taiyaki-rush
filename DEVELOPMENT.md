@@ -24,4 +24,6 @@ Run `node build.mjs --wix` separately to bundle wix-scores.js in place of local-
 
 ## GitHub Pages demo
 
-The [demo](https://tarynkimball.github.io/taiyaki-rush/) updates when a push to main changes dist/taiyaki-rush.html or the demo workflow. Run `node build.mjs` and commit the generated offline HTML with gameplay changes. GitHub Actions copies only that file to index.html on gh-pages and requests a Pages build. To retry, open Actions → Deploy offline demo → Run workflow on main.
+Push source changes to main. GitHub Actions builds both editions, runs rule tests, checks the score adapters and commits changed outputs. No local build is required to publish. Pull the bot commit before your next push (`git pull --ff-only` on a clean main).
+
+Only the offline HTML becomes index.html on gh-pages. The [demo](https://tarynkimball.github.io/taiyaki-rush/) redeploys when that file changes. To rebuild and redeploy manually, choose Actions → Build both editions and publish offline demo → Run workflow on main. Wix updates still require the owner to replace the Rush embed after the workflow finishes.
