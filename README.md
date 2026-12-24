@@ -1,5 +1,7 @@
 # Taiyaki Rush
 
+**[Play Taiyaki Rush in your browser](https://tarynkimball.github.io/taiyaki-rush/)** · The demo saves your Top 10 in this browser and never submits scores to Wix.
+
 A two-minute Local Konbini festival game. The standalone release runs offline and keeps a local Top 10.
 
 ## Site owner handoff

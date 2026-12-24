@@ -21,3 +21,7 @@ Run `python3 package.py` after building to recreate Taiyaki-Rush.zip.
 ## Wix
 
 Run `node build.mjs --wix` separately to bundle wix-scores.js in place of local-scores.js. Run `node tests/wix.cjs` with the same Playwright environment as the offline suite. The test intercepts requests and loads the handler with simulated Wix Data. Build both versions before running `python3 package.py`. Give the owner Taiyaki-Rush-Wix.zip and follow [WIX.md](WIX.md) for published checks.
+
+## GitHub Pages demo
+
+The [demo](https://tarynkimball.github.io/taiyaki-rush/) serves the root of the separate gh-pages branch. It is a snapshot. After changing the game, update index.html on that branch with an exact copy of the built dist/taiyaki-rush.html from main. Preserve .nojekyll. Keep the Wix build and source files off that branch.
