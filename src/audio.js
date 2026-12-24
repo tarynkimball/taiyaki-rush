@@ -32,7 +32,10 @@ function play(name) {
 }
 let musicOff = !!read('musicOff', false);
 const track = media.music ? new Audio(media.music) : null;
-if (track) track.loop = true;
+if (track) {
+  track.loop = true;
+  track.volume = 0.32;
+}
 function syncMusic() {
   $('music').disabled = !track;
   $('music').title = !track ? 'Music track pending' : musicOff ? 'Enable music' : 'Mute music';

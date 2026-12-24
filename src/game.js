@@ -46,7 +46,7 @@ function home() {
       <button id="nextCat" aria-label="Next cat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none"/></svg></button>
     </div>
     <div id="catName" aria-live="polite"></div>
-    <p class="hint">Catch fish · Dodge cans · Soda doubles points</p>
+    <p class="hint">Fish +10 · Koi +30 · Soda 2× · Dodge cans</p>
     <p class="hint">Swipe, A/D or ← → · Click to turn</p>
     <button class="primary" id="start">Start</button> ` + trophy,
   );
@@ -70,6 +70,7 @@ function home() {
   $('start').onclick = start;
 }
 function start() {
+  if (track) track.currentTime = 0;
   round = new Round(Math.random, effect);
   fx = [];
   bounce = elapsed = 0;

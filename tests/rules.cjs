@@ -6,11 +6,17 @@ test('only fish, two sodas, and cans across 100 three-minute rounds', () => {
   for (let seed = 1; seed <= 100; seed++) {
     let rng = seed;
     const r = new Round(() => (rng = (rng * 16807) % 2147483647) / 2147483647),
-      sodas = [];
+      sodas = [],
+      koi = [];
     const normal = r.spawn.bind(r);
     r.spawn = (k) => {
-      assert([0, 1, 2].includes(k));
+      assert([0, 1, 2, 3].includes(k));
       normal(k);
+      if (k === 3) {
+        assert(Math.abs(r.x - r.drops.at(-1).x) <= 0.421);
+        assert(r.time >= koi.length * 15 + 5 && r.time < koi.length * 15 + 10);
+        koi.push(r.time);
+      }
       if (k === 1) {
         sodas.push(r.time);
         assert(Math.abs(r.x - r.drops.at(-1).x) <= 0.5);
@@ -20,6 +26,7 @@ test('only fish, two sodas, and cans across 100 three-minute rounds', () => {
       if (r.ticks % 191 === 0) r.dir *= -1;
       r.step();
     }
+    assert.equal(koi.length, 12);
     assert.deepEqual(sodas, [45, 120]);
     r.step();
     assert.equal(r.time, 180);
@@ -36,7 +43,7 @@ test('seven visible, unlimited score, half-up, empty plate safe', () => {
 });
 test('boost doubles points, lasts 30 seconds even after spills', () => {
   const r = new Round();
-  r.next = Infinity;
+  r.next = r.nextKoi = Infinity;
   r.catch(1);
   r.catch(0);
   r.catch(2);
@@ -51,7 +58,7 @@ test('boost doubles points, lasts 30 seconds even after spills', () => {
 });
 test('edge, top catches, no side contact', () => {
   const r = new Round();
-  r.next = Infinity;
+  r.next = r.nextKoi = Infinity;
   while (r.time < 2) r.step();
   assert.equal(r.x, 0.945);
   r.dir = -1;
@@ -104,4 +111,22 @@ test('fish at the rim count, near-miss cans are safe, and soda reach stays uncha
         assert(contact(2, 0.05));
         assert(!contact(2, 0.06));
       }
+});
+
+test('koi score, stack, spill and boost', () => {
+  const r = new Round();
+  r.catch(3);
+  assert.equal(r.score, 30);
+  assert.equal(r.layers[0], 3);
+  r.catch(1);
+  r.catch(3);
+  assert.equal(r.score, 90);
+  for (let i = 0; i < 7; i++) r.catch(0);
+  r.catch(3);
+  assert.equal(r.stack, 7);
+  assert.equal(r.layers[6], 3);
+  assert.equal(r.score, 290);
+  r.catch(2);
+  assert.equal(r.score, 261);
+  assert.equal(r.stack, 0);
 });

@@ -6,7 +6,10 @@ const HZ = 120,
   layer = 0.022;
 // Horizontal distance from the plate center in playable-width units.
 // Generous fish edges, unchanged soda reach, and only direct can contact.
-const catchRadius = [0.13, 0.081, 0.055];
+const KOI = 3;
+const catchRadius = [0.13, 0.081, 0.055, 0.13];
+// One special opportunity per 15 seconds with at least 10 seconds between drops.
+const koiTick = (slot, random) => Math.floor((slot * 15 + 5 + random() * 5) * HZ);
 class Round {
   constructor(random = Math.random, event = () => {}) {
     Object.assign(this, {
@@ -17,6 +20,9 @@ class Round {
       dir: 1,
       score: 0,
       stack: 0,
+      layers: Array(7).fill(0),
+      koiSlot: 0,
+      nextKoi: koiTick(0, random),
       next: 45,
       until: 0,
       drops: [],
@@ -39,11 +45,12 @@ class Round {
     return this.ticks >= duration * HZ;
   }
   spawn(kind) {
+    // Keep the special drops within reach even with a full plate.
+    const reach = kind === KOI ? 0.42 : kind === 1 ? 0.49 : 1;
+    const min = Math.max(0.06, this.x - reach),
+      max = Math.min(0.94, this.x + reach);
     let x;
     for (let i = 0; i < 12; i++) {
-      // Allow time to react even from an edge with a full stack.
-      const min = kind === 1 ? Math.max(0.06, this.x - 0.49) : 0.06;
-      const max = kind === 1 ? Math.min(0.94, this.x + 0.49) : 0.94;
       x = min + this.random() * (max - min);
       if (!this.drops.some((d) => d.y < 0.29 && Math.abs(x - d.x) < 0.15)) break;
     }
@@ -54,13 +61,15 @@ class Round {
       this.sodas++;
       this.until = this.ticks + 30 * HZ;
       this.event('boost', '2×');
-    } else if (kind === 0) {
-      const points = this.boost ? 20 : 10,
+    } else if (kind === 0 || kind === KOI) {
+      const points = (kind === KOI ? 30 : 10) * (this.boost ? 2 : 1),
         full = this.stack === 6;
       this.caught++;
-      this.stack = Math.min(this.stack + 1, 7);
+      if (this.stack === 7) this.layers.copyWithin(0, 1);
+      else this.stack++;
+      this.layers[this.stack - 1] = kind;
       this.score += points;
-      this.event(full ? 'full' : 'catch', '+' + points);
+      this.event(full || kind === KOI ? 'full' : 'catch', '+' + points);
     } else if (this.stack) {
       const loss = Math.round(this.score / 10),
         n = this.stack;
@@ -85,6 +94,10 @@ class Round {
     this.steps += dx;
     this.x = Math.max(0.055, Math.min(0.945, this.x + this.dir * dx));
     if (this.ticks === 45 * HZ || this.ticks === 120 * HZ) this.spawn(1);
+    if (this.ticks === this.nextKoi) {
+      this.spawn(KOI);
+      this.nextKoi = koiTick(++this.koiSlot, this.random);
+    }
     if (this.ticks >= this.next) {
       this.spawn(this.random() < 0.18 + 0.12 * level ? 2 : 0);
       this.next =

@@ -82,7 +82,7 @@ function effect(type, label, count) {
     const empty = type === 'empty';
     for (let i = 0; i < (empty ? 1 : count); i++)
       fx.push({
-        kind: empty ? count : 0,
+        kind: empty ? count : round.layers[i],
         x: round.x,
         y: plateY - i * layer,
         start: round.time,
@@ -145,20 +145,26 @@ function draw() {
   const fish = size * 0.228;
   for (let i = 0; i < r.stack; i++) {
     sprite(
-      0,
+      r.layers[i],
       x + Math.sin(i * 3) * fish * 0.04,
       y - H * i * layer - fish * 0.28 - Math.max(0, bounce - t) * fish * 0.42,
       fish,
-      0.18,
+      r.layers[i] === KOI ? -0.09 : 0.18,
     );
   }
   const item = Math.min(H * 0.125, W * 0.118);
   for (const d of r.drops) {
     ctx.globalAlpha = d.passed ? 0.45 : 1;
+    if (d.kind === KOI && !d.passed) {
+      const x = px(d.x),
+        y = d.y * H - item * 0.34;
+      sprite(5, x - item * 0.47, y - item * 0.25, item * (0.22 + 0.055 * Math.sin(t * 9)));
+      sprite(5, x + item * 0.49, y + 0.06 * item, item * 0.14);
+    }
     sprite(
       d.kind,
       px(d.x),
-      d.y * H - item * (d.kind === 0 ? 0.34 : 0.47),
+      d.y * H - item * (d.kind === 0 || d.kind === KOI ? 0.34 : 0.47),
       item,
       Math.sin(t * 4 + d.spin) * 0.16,
     );
