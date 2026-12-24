@@ -1,7 +1,7 @@
 'use strict';
 // Coordinates are fractions of the playable width and height, independent of pixels.
 const HZ = 120,
-  duration = 180,
+  duration = 120,
   plateY = 0.795,
   layer = 0.022;
 // Horizontal distance from the plate center in playable-width units.
@@ -87,13 +87,13 @@ class Round {
       return;
     }
     if (this.ticks === this.until) this.event('end');
-    if (this.time >= 170 && this.ticks % HZ === 0) this.event('tick');
+    if (this.time >= duration - 10 && this.ticks % HZ === 0) this.event('tick');
     const level = this.time / duration,
       rush = !!this.boost;
     const dx = (rush ? 0.61 : 0.425) / HZ;
     this.steps += dx;
     this.x = Math.max(0.055, Math.min(0.945, this.x + this.dir * dx));
-    if (this.ticks === 45 * HZ || this.ticks === 120 * HZ) this.spawn(1);
+    if (this.ticks === 30 * HZ || this.ticks === 80 * HZ) this.spawn(1);
     if (this.ticks === this.nextKoi) {
       this.spawn(KOI);
       this.nextKoi = koiTick(++this.koiSlot, this.random);

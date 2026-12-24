@@ -2,7 +2,7 @@ const test = require('node:test'),
   assert = require('node:assert/strict');
 const { Round, HZ } = require('../src/engine.js');
 const { rank, allowed, qualifies } = require('../src/scores.js');
-test('only fish, two sodas, and cans across 100 three-minute rounds', () => {
+test('only fish, two sodas, and cans across 100 two-minute rounds', () => {
   for (let seed = 1; seed <= 100; seed++) {
     let rng = seed;
     const r = new Round(() => (rng = (rng * 16807) % 2147483647) / 2147483647),
@@ -26,10 +26,10 @@ test('only fish, two sodas, and cans across 100 three-minute rounds', () => {
       if (r.ticks % 191 === 0) r.dir *= -1;
       r.step();
     }
-    assert.equal(koi.length, 12);
-    assert.deepEqual(sodas, [45, 120]);
+    assert.equal(koi.length, 8);
+    assert.deepEqual(sodas, [30, 80]);
     r.step();
-    assert.equal(r.time, 180);
+    assert.equal(r.time, 120);
   }
 });
 test('seven visible, unlimited score, half-up, empty plate safe', () => {
@@ -129,4 +129,15 @@ test('koi score, stack, spill and boost', () => {
   r.catch(2);
   assert.equal(r.score, 261);
   assert.equal(r.stack, 0);
+});
+test('final countdown and finish fire once at the new time limit', () => {
+  const ticks = [];
+  const r = new Round(Math.random, (name) => {
+    if (name === 'tick' || name === 'finish') ticks.push([name, r.time]);
+  });
+  for (let i = 0; i < 121 * HZ; i++) r.step();
+  assert.deepEqual(ticks, [
+    ...Array.from({ length: 10 }, (_, i) => ['tick', 110 + i]),
+    ['finish', 120],
+  ]);
 });

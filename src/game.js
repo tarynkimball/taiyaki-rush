@@ -70,7 +70,10 @@ function home() {
   $('start').onclick = start;
 }
 function start() {
-  if (track) track.currentTime = 0;
+  if (track) {
+    track.volume = musicVolume;
+    track.currentTime = 0;
+  }
   round = new Round(Math.random, effect);
   fx = [];
   bounce = elapsed = 0;
@@ -89,7 +92,7 @@ function pause() {
   screen(
     'pause',
     '<h2>Paused</h2><p>' +
-      clock(Math.ceil(180 - round.time)) +
+      clock(Math.ceil(duration - round.time)) +
       ' left · ' +
       round.score +
       ' points</p><button class="primary" id="resume">Resume</button><div><button id="exit" class="link">End round</button></div>',
@@ -103,7 +106,8 @@ function update() {
     $('points').dataset.score = round.score;
     $('points').textContent = round.score.toLocaleString('en-US');
   }
-  const left = Math.ceil(180 - round.time);
+  const left = Math.ceil(duration - round.time);
+  if (track && left <= 3) track.volume = (musicVolume * (duration - round.time)) / 3;
   if ($('timer').dataset.left != left) {
     $('timer').dataset.left = left;
     $('timer').textContent = clock(left);

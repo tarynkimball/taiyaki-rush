@@ -31,10 +31,11 @@ function play(name) {
   source.start();
 }
 let musicOff = !!read('musicOff', false);
+const musicVolume = 0.32;
 const track = media.music ? new Audio(media.music) : null;
 if (track) {
-  track.loop = true;
-  track.volume = 0.32;
+  track.loop = false;
+  track.volume = musicVolume;
 }
 function syncMusic() {
   $('music').disabled = !track;

@@ -12,7 +12,7 @@ const path = require('node:path');
       await p.goto(pathToFileURL(path.resolve(__dirname, '../dist/taiyaki-rush.html')).href);
       await p.click('#start');
       const result = await p.evaluate(async () => {
-        round.ticks = 123 * HZ;
+        round.ticks = 83 * HZ;
         round.next = round.ticks;
         round.until = round.ticks + 30 * HZ;
         round.stack = 7;

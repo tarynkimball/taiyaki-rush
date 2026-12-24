@@ -1,17 +1,17 @@
 # Taiyaki Rush
 
-A three-minute Local Konbini festival game. This release runs offline and keeps a local Top 10.
+A two-minute Local Konbini festival game. This release runs offline and keeps a local Top 10.
 
 ## Play
 
 Extract the ZIP, then open **taiyaki-rush.html** in a browser. In the source repository, that file is under **dist**. Use the on-screen arrows or ← and → to choose Tuxedo or Orange Tabby, then press **Start**. Both cats play identically.
 
 - Press **A / D** or **← / →**, swipe left or right, or click the playfield to reverse. The cat keeps walking, even at a wall.
-- Aim the top of the plate stack under falling fish. Golden fish earn 10 points. Watch for 12 sparkling orange-and-black koi taiyaki each round. Each earns 30 points, or 60 during a soda burst. After seven visible fish, catches still count.
+- Aim the top of the plate stack under falling fish. Golden fish earn 10 points. Watch for 8 sparkling orange-and-black koi taiyaki each round. Each earns 30 points, or 60 during a soda burst. After seven visible fish, catches still count.
 - Avoid the crushed blue **BOSS Coffee can**. It clears a full or partial stack and deducts 10% of the score, rounded to the nearest whole point. An empty plate is safe.
-- Catch a melon soda for 30 seconds of faster movement, faster drops and double points. The two sodas appear with **2:15** and **1:00** left. A spill doesn't cancel the boost.
+- Catch a melon soda for 30 seconds of faster movement, faster drops and double points. The two sodas appear with **1:30** and **0:40** left. A spill doesn't cancel the boost.
 - Press **P**, **Escape** or the pause button to pause. Select **Resume** after turning your phone. On small screens, pause to change sound or enter fullscreen.
-- “Sunny Shopping Street” loops during play. Toggle the music note for music alone or the speaker for all sound.
+- “Sunny Shopping Street” plays once per round and fades over the last three seconds. Toggle the music note for music alone or the speaker for all sound.
 
 Use the trophy to view the local board. Enter three letters by typing, tapping the arrows or swiping a letter. Use the left and right keys to select a slot and the up and down keys to change it. Choose Save Score to submit. Earlier scores win ties. Play Again restarts with the same cat.
 

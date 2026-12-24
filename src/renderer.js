@@ -15,20 +15,20 @@ const backdrop = document.createElement('canvas'),
   scenery = backdrop.getContext('2d', { alpha: false });
 let shade = -1;
 function background(t) {
-  const fade = Math.floor(460 * Math.min(1, Math.max(0, (t - 40) / 115)));
+  const fade = Math.floor(320 * Math.min(1, Math.max(0, (t - 25) / 80)));
   if (shade !== fade) {
     shade = fade;
     const bw = Math.max(W, H * 2),
       left = (W - bw) / 2;
     scenery.drawImage(images.day, left, 0, bw, H);
-    scenery.globalAlpha = fade / 460;
+    scenery.globalAlpha = fade / 320;
     scenery.drawImage(images.dusk, left, 0, bw, H);
     scenery.globalAlpha = 1;
   }
   ctx.drawImage(backdrop, 0, 0);
   if (fade > 100) {
     ctx.save();
-    ctx.globalAlpha = (0.6 * fade) / 460;
+    ctx.globalAlpha = (0.6 * fade) / 320;
     for (let i = 0; i < 10; i++) {
       const y = H * (0.17 + 0.14 * Math.sin(i * 12.3)),
         x = W * ((i * 0.733 + 0.025) % 1);

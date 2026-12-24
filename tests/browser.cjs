@@ -49,7 +49,8 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     await p.click('#start');
     await p.waitForFunction(() => Object.keys(buffers).length === 9);
     assert.equal(await value('cat'), 1);
-    await p.waitForFunction(() => track.loop && track.currentTime > 0);
+    await p.waitForFunction(() => !track.loop && track.currentTime > 0);
+    assert.equal(await p.innerText('#timer'), '2:00');
     await p.click('#music');
     assert(await value('track.paused&&!muted'));
     await p.click('#music');
@@ -84,8 +85,11 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     assert.equal(await value('round.ticks'), before);
     await p.click('#resume');
     await value(
-      `cancelAnimationFrame(raf);round.catch(0);while(!round.done)round.step();update();over()`,
+      `cancelAnimationFrame(raf);round.catch(0);while(round.time<118.5)round.step();update()`,
     );
+    assert(await value('Math.abs(track.volume - musicVolume/2) < .001'));
+    await value('while(!round.done)round.step();update();over()');
+    assert(await value('track.paused && round.time===120'));
     await p.keyboard.type('xxx');
     await p.keyboard.press('Enter');
     assert.match(await p.innerText('#note'), /different/);
@@ -94,6 +98,7 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     await p.keyboard.press('Enter');
     assert.match(await p.innerText('li.new'), /CAT/);
     await p.click('#again');
+    assert(await value('track.volume===musicVolume && track.currentTime<1'));
     assert(await value('round.score===0&&state==="play"'));
     await p.reload();
     await p.click('#trophy');
