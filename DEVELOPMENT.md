@@ -7,7 +7,7 @@ Keep this project isolated from Taiyaki Hop. Edit index.html, src and assets, th
 - renderer.js maps that world into a responsive canvas capped near 1.5 million pixels, caches the background and draws the walking poses, stack and transient effects. The sprite sheet has three columns and two rows, one per cat.
 - The playfield is always 600 × 900 logical units. Scale uniformly with the shorter available dimension. Wide desktop frames (at least 768 × 480, width at least height, fine pointer) get decorative sidebars. All other frames extend the scenery beyond the playfield.
 - game.js owns the animation loop, menu transitions, focus and inputs. audio.js prepares local WAV cues on the first play gesture. The supplied Sunny Shopping Street MP3 plays once per two-minute round.
-- scores.js ranks local results. arcade.js handles the initials prompt and board. storage.js uses rush.* keys and falls back to memory on errors. The short initials blocklist is a basic filter. Web Locks serialize writes where available. Other browsers may overwrite simultaneous submissions.
+- scores.js ranks local results. arcade.js handles the initials prompt and board. storage.js uses rush.* keys and falls back to memory on errors. All three-letter combinations are valid. Moderation will be handled manually by the site owner in Wix CMS. Web Locks serialize writes where available. Other browsers may overwrite simultaneous submissions.
 - The art adapts the supplied mascot and product references. Generated effects were trimmed and converted to mono. Fredoka is distributed under assets/OFL.txt.
 
 ## Verification

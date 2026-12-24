@@ -13,7 +13,7 @@ Extract the ZIP, then open **taiyaki-rush.html** in a browser. In the source rep
 - Press **P**, **Escape** or the pause button to pause. Select **Resume** after turning your phone. Pause to change sound or enter fullscreen.
 - “Sunny Shopping Street” plays once per round and fades over the last three seconds. Toggle the music note for music alone or the speaker for all sound.
 
-Use the trophy to view the local board. Enter three letters by typing, tapping the arrows or swiping a letter. Use the left and right keys to select a slot and the up and down keys to change it. Choose Save Score to submit. Earlier scores win ties. Play Again restarts with the same cat.
+Use the trophy to view the local board. Enter any three A–Z letters by typing, tapping the arrows or swiping a letter. Use the left and right keys to select a slot and the up and down keys to change it. Choose Save Score to submit. Earlier scores win ties. Play Again restarts with the same cat.
 
 Preferences and scores stay in this browser at this address. Direct file storage varies by browser. When storage is blocked, scores last for the current page only. Scores are never sent to a server.
 

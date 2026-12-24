@@ -84,7 +84,9 @@ test('scores validate entries and preserve ties', () => {
   assert(!qualifies(rows, 10));
   assert(qualifies(rows, 11));
   assert(!qualifies([], 0));
-  assert(!allowed('XXX'));
+  assert(allowed('XXX'));
+  assert(!allowed('A1C'));
+  assert(!allowed('ABCD'));
   assert(allowed('ABC'));
 });
 test('fish at the rim count, near-miss cans are safe, and soda reach stays unchanged', () => {
@@ -97,7 +99,7 @@ test('fish at the rim count, near-miss cans are safe, and soda reach stays uncha
           r.dir = direction;
           r.until = boost * HZ;
           r.drops.push({
-            x: r.x + direction * (offset + (boost ? 0.61 : 0.425) / HZ),
+            x: r.x + direction * (offset + (boost ? 0.7625 : 0.53125) / HZ),
             y: r.top - 0.0001,
             kind,
           });
@@ -140,4 +142,31 @@ test('final countdown and finish fire once at the new time limit', () => {
     ...Array.from({ length: 10 }, (_, i) => ['tick', 110 + i]),
     ['finish', 120],
   ]);
+});
+test('all three-letter initials are valid', () => {
+  for (let n = 0; n < 26 ** 3; n++) {
+    assert(
+      allowed(
+        String.fromCharCode(
+          65 + Math.floor(n / 676),
+          65 + (Math.floor(n / 26) % 26),
+          65 + (n % 26),
+        ),
+      ),
+    );
+  }
+});
+test('walk speed increases 25% with original drop rates at both speeds', () => {
+  for (const boosted of [false, true]) {
+    const r = new Round();
+    if (boosted) r.catch(1);
+    r.drops.push({ kind: 0, x: 0.1, y: 0.1 });
+    r.step();
+    assert(Math.abs((r.x - 0.5) * HZ - 1.25 * (boosted ? 0.61 : 0.425)) < 1e-10);
+    assert(
+      Math.abs(
+        (r.drops[0].y - 0.1) * HZ - (0.245 + (0.165 * r.time) / 120) * (boosted ? 1.36 : 1),
+      ) < 1e-10,
+    );
+  }
 });

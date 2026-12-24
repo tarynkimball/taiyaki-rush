@@ -1,10 +1,5 @@
 // Local only. Equal scores stay in insertion order.
-const blocked = new Set(
-  'ASS FUK FCK FUC FUX CUM SEX XXX TIT DIC DIK FGT FAG KKK NIG NGR KYS WTF CNT SHT PUS FKU FKS'.split(
-    ' ',
-  ),
-);
-const allowed = (name) => typeof name === 'string' && /^[A-Z]{3}$/.test(name) && !blocked.has(name);
+const allowed = (name) => typeof name === 'string' && /^[A-Z]{3}$/.test(name);
 function rank(rows) {
   return Array.isArray(rows)
     ? rows

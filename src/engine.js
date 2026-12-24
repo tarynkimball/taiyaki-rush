@@ -91,7 +91,7 @@ class Round {
     if (this.time >= duration - 10 && this.ticks % HZ === 0) this.event('tick');
     const level = this.time / duration,
       rush = !!this.boost;
-    const dx = (rush ? 0.61 : 0.425) / HZ;
+    const dx = (rush ? 0.7625 : 0.53125) / HZ;
     this.steps += dx;
     this.x = Math.max(0.055, Math.min(0.945, this.x + this.dir * dx));
     if (this.ticks === 30 * HZ || this.ticks === 80 * HZ) this.spawn(1);

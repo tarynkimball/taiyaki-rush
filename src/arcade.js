@@ -107,10 +107,6 @@ function over() {
   $('save').onclick = async () => {
     if (busy) return;
     const name = chars.join('');
-    if (!allowed(name)) {
-      $('note').textContent = 'Please choose different initials';
-      return;
-    }
     busy = true;
     const score = round.score;
     $('close').disabled = true;
