@@ -707,14 +707,13 @@ const $ = id => document.getElementById(id);
 const main = document.querySelector('main'), menu = $('menu');
 const meter = $('boost').querySelector('meter');
 let cat = read('cat', 0) === 1 ? 1 : 0, muted = !!read('mute', false);
-let round, raf, last, elapsed, touch, state = 'home';
+let round, raf, last, elapsed, state = 'home';
 const clock = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 function screen(mode, html = '') {
   $('fallback').hidden = true;
   state = main.dataset.screen = mode;
   menu.onkeydown = null;
   menu.scrollTop = 0;
-  touch = null;
   syncMusic();
   const live = main.classList.toggle('live', mode === 'play');
   menu.hidden = live;
@@ -736,7 +735,7 @@ function home() {
     </div>
     <div id="catName" aria-live="polite"></div>
     <p class="hint">Fish +10 · Koi +30 · Soda 2× · Dodge cans</p>
-    <p class="hint">Swipe, A/D or ← → · Click to turn</p>
+    <p class="hint">Tap or click to turn · A/D or ← →</p>
     <button class="primary" id="start">Start</button> ` + trophy);
   $('trophy').onclick = () => board(home);
   function select(delta) {
@@ -806,24 +805,11 @@ function frame(now) {
   if (round.done) over();
   else raf = requestAnimationFrame(frame);
 }
-// Touch browsers may send the last movement with pointerup.
 main.onpointerdown = (e) => {
   if (state !== 'play' || e.target.closest('button,a') || !e.isPrimary || e.button) return;
-  if (e.pointerType === 'mouse') {
-    main.focus({ preventScroll: true });
-    round.dir *= -1;
-  } else {
-    touch = e.clientX;
-    main.setPointerCapture(e.pointerId);
-  }
+  main.focus({ preventScroll: true });
+  round.dir *= -1;
 };
-main.onpointermove = main.onpointerup = e => {
-  if (!e.isPrimary || touch == null || !main.hasPointerCapture(e.pointerId)) return;
-  const dx = e.clientX - touch;
-  if (Math.abs(dx) >= 12) { round.dir = Math.sign(dx); touch = e.clientX; }
-  if (e.type === 'pointerup') touch = null;
-};
-main.onpointercancel = () => (touch = null);
 const direction = { a: -1, d: 1, arrowleft: -1, arrowright: 1 };
 window.onkeydown = e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
