@@ -18,7 +18,7 @@ A two-minute Local Konbini festival game. The standalone release runs offline an
 
 Use the on-screen arrows or ← and → to choose Tuxedo or Orange Tabby, then press **Start**. Both cats play identically.
 
-- Press **A / D** or **← / →**, swipe left or right, or click the playfield to reverse. The cat keeps walking, even at a wall.
+- Tap or click the playfield to reverse direction. Use **A / D** or **← / →** to steer. The cat keeps walking, even at a wall.
 - Aim the top of the plate stack under falling fish. Golden fish earn 10 points. Watch for 8 sparkling orange-and-black koi taiyaki each round. Each earns 30 points, or 60 during a soda burst. Every catch looks like a regular taiyaki on the plate and during spills. After seven visible fish, catches still count.
 - Avoid the crushed blue **BOSS Coffee can**. It clears a full or partial stack and deducts 10% of the score, rounded to the nearest whole point. An empty plate is safe.
 - Catch a melon soda for 20 seconds of faster movement, faster drops and double points. The two sodas appear with **1:30** and **0:40** left. A spill doesn't cancel the boost.

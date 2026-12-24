@@ -90,16 +90,10 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     await p.keyboard.press('ArrowLeft');
     assert.equal(await value('round.dir'), -1);
     const session = await p.context().newCDPSession(p);
-    for (const [type, x] of [
-      ['touchStart', 100],
-      ['touchMove', 200],
-      ['touchEnd', 0],
-    ])
-      await session.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: x ? [{ x, y: 270 }] : [],
-      });
-    assert.equal(await value('round.dir'), 1);
+    for (const direction of [1, -1, 1]) {
+      await p.touchscreen.tap(100, 270);
+      assert.equal(await value("round.dir"), direction);
+    }
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForSelector('#resume');
     const before = await value('round.ticks');
