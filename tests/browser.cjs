@@ -89,7 +89,6 @@ const local = (f) => pathToFileURL(path.resolve(__dirname, '../dist', f)).href;
     assert(await value('track.paused&&muted&&round.dir===1'));
     await p.keyboard.press('ArrowLeft');
     assert.equal(await value('round.dir'), -1);
-    const session = await p.context().newCDPSession(p);
     for (const direction of [1, -1, 1]) {
       await p.touchscreen.tap(100, 270);
       assert.equal(await value("round.dir"), direction);
