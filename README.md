@@ -2,15 +2,19 @@
 
 A two-minute Local Konbini festival game. The standalone release runs offline and keeps a local Top 10.
 
-## Downloads
+## Site owner handoff
 
-- [Play offline](https://github.com/tarynkimball/taiyaki-rush/releases/latest/download/taiyaki-rush.html) — download and open the HTML file in a browser.
-- [Wix owner package](https://github.com/tarynkimball/taiyaki-rush/releases/latest/download/Taiyaki-Rush-Wix.zip) — includes the backend and [setup guide](WIX.md).
-- [Wix HTML](https://github.com/tarynkimball/taiyaki-rush/releases/latest/download/taiyaki-rush-wix.html) — use after installing the Rush backend.
+1. On GitHub, select **Code → Download ZIP** and extract the entire archive.
+2. Open [WIX.md](WIX.md) and follow the setup steps in order. Keep Taiyaki Hop’s existing files and scoreboard intact.
+3. Use [dist/taiyaki-rush-wix.html](dist/taiyaki-rush-wix.html) for the Wix embed. Open it in a text editor and copy the entire file. The guide covers the separate Rush backend, testing, and enabling saves.
+
+## Quick offline play
+
+[Download the standalone HTML](https://raw.githubusercontent.com/tarynkimball/taiyaki-rush/main/dist/taiyaki-rush.html) and open it locally. If your browser shows source code, save the page as taiyaki-rush.html. In the extracted archive, double-click **dist/taiyaki-rush.html**. No installation or server is required.
 
 ## Play
 
-Extract the ZIP, then open **taiyaki-rush.html** in a browser. In the source repository, that file is under **dist**. Use the on-screen arrows or ← and → to choose Tuxedo or Orange Tabby, then press **Start**. Both cats play identically.
+Use the on-screen arrows or ← and → to choose Tuxedo or Orange Tabby, then press **Start**. Both cats play identically.
 
 - Press **A / D** or **← / →**, swipe left or right, or click the playfield to reverse. The cat keeps walking, even at a wall.
 - Aim the top of the plate stack under falling fish. Golden fish earn 10 points. Watch for 8 sparkling orange-and-black koi taiyaki each round. Each earns 30 points, or 60 during a soda burst. Every catch looks like a regular taiyaki on the plate and during spills. After seven visible fish, catches still count.

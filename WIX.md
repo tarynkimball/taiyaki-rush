@@ -6,7 +6,7 @@ This package targets [Local Konbini](https://localkonbini.wixsite.com/localkonbi
 
 ## 1. Prepare
 
-1. Extract the Wix ZIP on a computer. Open files with a plain text editor. Copy each file's entire contents without its filename. No terminal, additional hosting, keys or page messages are required.
+1. From the [Rush repository](https://github.com/tarynkimball/taiyaki-rush), select **Code → Download ZIP**. Extract it on a computer and open the folder containing WIX.md. Open files with a plain text editor. Copy each file's entire contents without its filename. No terminal, additional hosting, keys or page messages are required.
 2. Open **Edit Site** with CMS, backend and publishing access. In Wix Editor enable **Dev Mode → Turn on Dev Mode**. In Studio open **Code** and enable coding if asked.
 3. Save a dated copy of **Backend → http-functions.js** outside Wix. Check for unpublished changes with the site team. Open the published Hop trophy and record the current board for comparison. Check remaining CMS storage and request allowances.
 4. Create a new blank page called **Taiyaki Rush**. Hide it from the menu during testing. Anyone with the URL can still visit. Keep the current Hop page unchanged.
@@ -35,7 +35,7 @@ Keep the built-in ID and created date. Leave Title optional. No dataset or data 
 
 ## 4. Connect the game
 
-1. On the new page choose **Add Elements → Embed Code → Embed HTML**. Select **Enter Code → Code**. Paste all of **dist/taiyaki-rush-wix.html** from a text editor. The ZIP includes an identical **Paste-Rush-HTML.txt** for easier copying. The roughly 5 MB of text includes graphics, music and the leaderboard address. Check that the final line ends in --> if the editor appears to truncate the paste. Click **Update**.
+1. On the new page choose **Add Elements → Embed Code → Embed HTML**. Select **Enter Code → Code**. Paste all of **dist/taiyaki-rush-wix.html** from a text editor. Use the extracted file because GitHub may truncate large file previews. The other build, **dist/taiyaki-rush.html**, is for offline play only. The roughly 5 MB of text includes graphics, music and the leaderboard address. Check that the final line ends in --> if the editor appears to truncate the paste. Click **Update**.
 2. Set the embed width to fit its container. Try 960 × 640 on desktop and 360 × 600 on phones. Check mobile layout separately, keeping the entire game visible. Controls stay inside the frame. No element ID or page script is required.
 3. Save and **Publish**. Use the published page in a fresh browser tab for testing. Preview alone does not install production routes.
 
